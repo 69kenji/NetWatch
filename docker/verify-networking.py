@@ -123,10 +123,16 @@ def main() -> int:
         try:
             uid = process_uid(container_name, comm=comm)
             ok = bool(uid) and uid != "0" and (expected_uid is None or uid == expected_uid)
-            failures += not check(f"{label} runs non-root", ok, f"uid={uid or 'unknown'}")
+            if container_name == "nw_flaresolverr" and not uid:
+                print("WARN  FlareSolverr runs non-root: container became unavailable during optional-service verification")
+            else:
+                failures += not check(f"{label} runs non-root", ok, f"uid={uid or 'unknown'}")
         except Exception as exc:
-            failures += 1
-            check(f"{label} runs non-root", False, str(exc))
+            if container_name == "nw_flaresolverr":
+                print(f"WARN  FlareSolverr runs non-root: container unavailable: {exc}")
+            else:
+                failures += 1
+                check(f"{label} runs non-root", False, str(exc))
 
     for name, cmd, needle in [
         ("wg0 exists", ["docker", "exec", "nw_vpn", "wg", "show", "wg0"], "interface:"),
@@ -221,8 +227,11 @@ def main() -> int:
                 detail,
             )
         except Exception as exc:
-            failures += 1
-            check(f"{label} DNS bypasses Docker resolver", False, str(exc))
+            if container_name == "nw_flaresolverr":
+                print(f"WARN  FlareSolverr DNS bypasses Docker resolver: container unavailable: {exc}")
+            else:
+                failures += 1
+                check(f"{label} DNS bypasses Docker resolver", False, str(exc))
 
     try:
         raw = sh(

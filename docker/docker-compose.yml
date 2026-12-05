@@ -81,10 +81,12 @@ services:
   flaresolverr:
     profiles: ["flaresolverr"]
     # Build the exact FlareSolverr v3.5.0 source revision against current
-    # Debian security packages instead of using the stale prebuilt release image.
-    image: netwatch-flaresolverr:3.5.0-4ca91a2
+    # Debian security packages and copy the real driver instead of its symlink.
+    image: netwatch-flaresolverr:3.5.0-4ca91a2-r1
     build:
-      context: https://github.com/FlareSolverr/FlareSolverr.git#4ca91a24f87a73f963e1d6610cbf3b9f01c1cc1b
+      context: ./flaresolverr
+      additional_contexts:
+        flaresolverr_source: https://github.com/FlareSolverr/FlareSolverr.git#4ca91a24f87a73f963e1d6610cbf3b9f01c1cc1b
     container_name: nw_flaresolverr
     network_mode: "service:vpn"
     depends_on:

@@ -61,6 +61,9 @@ function verifyComposeParity(root) {
     ['@sha256:', 2],
     ['127.0.0.1:', 8],
     ['depends_on:', 4],
+    ['netwatch-flaresolverr:3.5.0-4ca91a2-r1', 1],
+    ['context: ./flaresolverr', 1],
+    ['flaresolverr_source: https://github.com/FlareSolverr/FlareSolverr.git#4ca91a24f87a73f963e1d6610cbf3b9f01c1cc1b', 1],
   ])
   for (const [setting, minimum] of required) {
     const developmentCount = occurrences(development, setting)
@@ -68,6 +71,22 @@ function verifyComposeParity(root) {
     if (developmentCount < minimum || packagedCount < minimum || developmentCount !== packagedCount) {
       throw new Error(`Docker security policy drift for "${setting}" (${developmentCount} development, ${packagedCount} packaged)`)
     }
+  }
+
+  const dockerfile = fs.readFileSync(path.join(root, 'docker/flaresolverr/Dockerfile'), 'utf8')
+  const requiredDockerfileSettings = [
+    'cp --dereference /usr/bin/chromedriver /app/chromedriver',
+    'chown flaresolverr:flaresolverr /app /app/chromedriver',
+    'USER flaresolverr',
+    'test ! -L /app/chromedriver',
+    'test -w /app/chromedriver',
+    'test -x /app/chromedriver',
+  ]
+  for (const setting of requiredDockerfileSettings) {
+    if (!dockerfile.includes(setting)) throw new Error(`FlareSolverr image policy is missing: ${setting}`)
+  }
+  if (dockerfile.includes('mv /usr/bin/chromedriver')) {
+    throw new Error('FlareSolverr image must copy the chromedriver target, not move its symlink')
   }
 }
 

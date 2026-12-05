@@ -1,3 +1,7 @@
+### 2.0.3
+  * fix(flaresolverr): keep chromedriver writable in fresh non-root image builds
+  * fix(startup): keep optional FlareSolverr failures from blocking NetWatch
+
 ### 2.0.2
   * fix(vpn): load secure setup through the packaged app protocol when changing VPN providers
   * fix(security): update vulnerable build dependencies

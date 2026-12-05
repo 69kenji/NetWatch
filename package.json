@@ -1,6 +1,6 @@
 {
   "name": "netwatch",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Self-hosted Windows media client with a Docker/VPN-isolated runtime",
   "license": "GPL-3.0-only",
   "main": "electron/main.js",
@@ -123,6 +123,7 @@
         "filter": [
           "docker-compose.yml",
           "docker-compose.packaged.yml",
+          "flaresolverr/Dockerfile",
           "secure_config.py",
           "verify-networking.py",
           "verify-vpn-bootstrap.py",
