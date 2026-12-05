@@ -193,7 +193,7 @@ npm run package:win
 Output:
 
 ```text
-release\NetWatch-Setup-2.0.0.exe
+release\NetWatch-Setup-2.0.2.exe
 ```
 
 See [`packaging/PACKAGING.md`](packaging/PACKAGING.md) for release details.

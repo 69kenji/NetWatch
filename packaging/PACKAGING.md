@@ -43,17 +43,17 @@ Then build the NSIS installer:
 npm run package:win
 ```
 
-For 2.0.0:
+For 2.0.2:
 
 ```text
-release\NetWatch-Setup-2.0.0.exe
+release\NetWatch-Setup-2.0.2.exe
 ```
 
 Create and sign the checksum with the offline Ed25519 release key. Keep the private key outside the repository:
 
 ```powershell
 $env:NETWATCH_UPDATE_SIGNING_KEY = 'C:\secure\NetWatch-update-signing-private.pem'
-node packaging\sign-update.js release\NetWatch-Setup-2.0.0.exe
+node packaging\sign-update.js release\NetWatch-Setup-2.0.2.exe
 ```
 
 Upload the installer, `.sha256`, and `.sha256.sig` files together. In-app downloads are disabled when the signature is absent or invalid.

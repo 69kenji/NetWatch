@@ -1,6 +1,6 @@
 'use strict'
 
-const { app, BrowserWindow, ipcMain, session, shell } = require('electron')
+const { app, BrowserWindow, ipcMain, net, session, shell } = require('electron')
 const path = require('path')
 const { pathToFileURL } = require('url')
 const { httpOk, waitForHttp } = require('./process-utils')
@@ -39,6 +39,7 @@ function createSetupController({
   let prowlarrSetupWindow = null
   let setupVpnVerified = false
   let firstRunTransitionPromise = null
+  const setupProtocolPartitions = new Set()
 
   function normalizeCredentialCandidate(name, value) {
     if (typeof value !== 'string') throw new Error('Credential must be text.')
@@ -74,12 +75,19 @@ function createSetupController({
     'prowlarr-setup:open',
     'prowlarr-setup:submit',
   ]
+  const SETUP_RENDERER_FILES = new Set([
+    'setup.html',
+    'setup.css',
+    'setup-renderer.js',
+    'prowlarr-setup.html',
+    'prowlarr-setup-renderer.js',
+  ])
   
   function removeIpcHandlers(channels) {
     for (const channel of channels) ipcMain.removeHandler(channel)
   }
   
-  function hardenSetupSession(partitionName) {
+  async function hardenSetupSession(partitionName) {
     const ses = session.fromPartition(partitionName, { cache: false })
     ses.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false))
     ses.setPermissionCheckHandler(() => false)
@@ -88,11 +96,26 @@ function createSetupController({
       (_details, callback) => callback({ cancel: true }),
     )
     ses.on('will-download', (_event, item) => item.cancel())
+    if (!setupProtocolPartitions.has(partitionName)) {
+      await ses.protocol.handle('app', request => {
+        try {
+          const parsed = new URL(request.url)
+          const filename = decodeURIComponent(parsed.pathname).replace(/^\/+/, '')
+          if (request.method !== 'GET' || parsed.hostname !== 'netwatch-setup' || parsed.username || parsed.password || parsed.port || !SETUP_RENDERER_FILES.has(filename)) {
+            return new Response('Not found', { status: 404 })
+          }
+          return net.fetch(pathToFileURL(path.join(__dirname, filename)).toString())
+        } catch {
+          return new Response('Not found', { status: 404 })
+        }
+      })
+      setupProtocolPartitions.add(partitionName)
+    }
     return ses
   }
   
   function setupWindowUrl(filename) {
-    return pathToFileURL(path.join(__dirname, filename)).toString()
+    return `app://netwatch-setup/${filename}`
   }
   
   function secureBrowserPreferences(preloadName, partition) {
@@ -503,7 +526,7 @@ function createSetupController({
       setupWindow.focus()
       return
     }
-    hardenSetupSession('netwatch-secure-setup')
+    await hardenSetupSession('netwatch-secure-setup')
     setupWindow = new BrowserWindow({
       width: 720,
       height: 640,
@@ -535,7 +558,7 @@ function createSetupController({
       prowlarrSetupWindow.focus()
       return
     }
-    hardenSetupSession('netwatch-prowlarr-setup')
+    await hardenSetupSession('netwatch-prowlarr-setup')
     prowlarrSetupWindow = new BrowserWindow({
       width: 680,
       height: 520,

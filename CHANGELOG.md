@@ -1,3 +1,7 @@
+### 2.0.2
+  * fix(vpn): load secure setup through the packaged app protocol when changing VPN providers
+  * fix(security): update vulnerable build dependencies
+
 ### 2.0.1
   * fix(player): dismiss keyboard seek feedback automatically
 

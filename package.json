@@ -1,6 +1,6 @@
 {
   "name": "netwatch",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Self-hosted Windows media client with a Docker/VPN-isolated runtime",
   "license": "GPL-3.0-only",
   "main": "electron/main.js",
@@ -39,13 +39,21 @@
     "@types/react-dom": "18.3.7"
   },
   "overrides": {
+    "@electron/asar": "4.3.4",
     "@electron/get": {
       "global-agent": "4.1.3"
     },
+    "cross-spawn": "7.1.1",
+    "follow-redirects": "1.16.3",
+    "glob": "14.0.6",
+    "joi": "18.3.2",
+    "minimatch": "11.0.10",
+    "rimraf": "6.1.4",
     "concurrently": {
       "shell-quote": "1.12.0"
     },
-    "source-map-js": "1.2.2"
+    "source-map-js": "1.2.2",
+    "tar": "8.1.3"
   },
   "build": {
     "appId": "com.netwatch.desktop",
